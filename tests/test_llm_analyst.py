@@ -5,6 +5,8 @@ from pyseoanalyzer.llm_analyst import (
     LLMSEOEnhancer,
     ORCAROUTER_API_URL,
     ORCAROUTER_DEFAULT_MODEL,
+    REQUESTY_API_URL,
+    REQUESTY_DEFAULT_MODEL,
     UBERLLM_API_URL,
     UBERLLM_DEFAULT_MODEL,
 )
@@ -24,6 +26,7 @@ def seo_data():
 def anthropic_key(monkeypatch):
     monkeypatch.delenv("ORCAROUTER_API_KEY", raising=False)
     monkeypatch.delenv("UBERLLM_API_KEY", raising=False)
+    monkeypatch.delenv("REQUESTY_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
 
@@ -90,6 +93,36 @@ def test_init_orcarouter_wins_when_both_keys_set(uberllm_key, monkeypatch):
     monkeypatch.setenv("ORCAROUTER_API_KEY", "sk-orca-test")
     enhancer = LLMSEOEnhancer()
     assert enhancer.llm.anthropic_api_url == ORCAROUTER_API_URL
+
+
+@pytest.fixture
+def requesty_key(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ORCAROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("UBERLLM_API_KEY", raising=False)
+    monkeypatch.delenv("REQUESTY_MODEL", raising=False)
+    monkeypatch.setenv("REQUESTY_API_KEY", "rqsty-test")
+
+
+def test_init_uses_requesty_when_configured(requesty_key):
+    enhancer = LLMSEOEnhancer()
+    assert isinstance(enhancer.llm, ChatAnthropic)
+    assert enhancer.llm.model == REQUESTY_DEFAULT_MODEL
+    assert enhancer.llm.anthropic_api_url == REQUESTY_API_URL
+    assert enhancer.llm.temperature == 0
+
+
+def test_init_requesty_honors_model_override(requesty_key, monkeypatch):
+    monkeypatch.setenv("REQUESTY_MODEL", "openai/gpt-5.4")
+    enhancer = LLMSEOEnhancer()
+    assert enhancer.llm.model == "openai/gpt-5.4"
+    assert enhancer.llm.anthropic_api_url == REQUESTY_API_URL
+
+
+def test_init_uberllm_wins_over_requesty(requesty_key, monkeypatch):
+    monkeypatch.setenv("UBERLLM_API_KEY", "ull_test")
+    enhancer = LLMSEOEnhancer()
+    assert enhancer.llm.anthropic_api_url == UBERLLM_API_URL
 
 
 @pytest.mark.asyncio
