@@ -71,6 +71,12 @@ ORCAROUTER_DEFAULT_MODEL = "anthropic/claude-sonnet-4.6"
 UBERLLM_API_URL = "https://api.uberllm.dev"
 UBERLLM_DEFAULT_MODEL = "anthropic/claude-sonnet-4.6"
 
+# Requesty exposes an Anthropic-compatible endpoint (https://router.requesty.ai)
+# with "vendor/model" ids. Setting REQUESTY_API_KEY routes the AI optimization
+# pass through it when ORCAROUTER_API_KEY and UBERLLM_API_KEY are not set.
+REQUESTY_API_URL = "https://router.requesty.ai"
+REQUESTY_DEFAULT_MODEL = "anthropic/claude-sonnet-5"
+
 # LiteLLM (https://docs.litellm.ai) reaches 100+ providers through their own
 # APIs (OpenAI, Gemini, Vertex AI, Bedrock, Azure, Mistral, Ollama, ...), not
 # only Anthropic-compatible ones. Setting LITELLM_MODEL to a LiteLLM model id
@@ -90,6 +96,7 @@ class LLMSEOEnhancer:
         litellm_model = os.environ.get("LITELLM_MODEL")
         orca_router_api_key = os.environ.get("ORCAROUTER_API_KEY")
         uberllm_api_key = os.environ.get("UBERLLM_API_KEY")
+        requesty_api_key = os.environ.get("REQUESTY_API_KEY")
 
         if litellm_model:
             self.llm = LiteLLMChat(
@@ -116,6 +123,15 @@ class LLMSEOEnhancer:
                 model=os.environ.get("UBERLLM_MODEL", UBERLLM_DEFAULT_MODEL),
                 anthropic_api_key=uberllm_api_key,
                 anthropic_api_url=UBERLLM_API_URL,
+                temperature=0,
+                timeout=30,
+                max_retries=3,
+            )
+        elif requesty_api_key:
+            self.llm = ChatAnthropic(
+                model=os.environ.get("REQUESTY_MODEL", REQUESTY_DEFAULT_MODEL),
+                anthropic_api_key=requesty_api_key,
+                anthropic_api_url=REQUESTY_API_URL,
                 temperature=0,
                 timeout=30,
                 max_retries=3,
