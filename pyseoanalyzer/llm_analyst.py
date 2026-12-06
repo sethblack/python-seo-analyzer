@@ -232,6 +232,10 @@ class LLMSEOEnhancer:
             3. AI platforms (ChatGPT, Bard)
             4. Social platforms
             5. Industry-specific platforms
+
+            If the data has a "search_presence" entry, it holds live web search
+            results for the page title; use it as evidence for search engine
+            visibility instead of guessing.
             
             Data to analyze:
             {seo_data}

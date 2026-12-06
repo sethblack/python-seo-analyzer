@@ -210,6 +210,8 @@ You can also run the AI optimization pass through [OrcaRouter](https://www.orcar
 
 The pass can also run through [UberLLM](https://uberllm.dev), a gateway with one prepaid key for many models and an Anthropic-compatible endpoint. Set the environment variable `UBERLLM_API_KEY` (and leave `ORCAROUTER_API_KEY` unset) and the same analysis goes to `https://api.uberllm.dev`. Model ids use a `vendor/model` namespace (e.g. `anthropic/claude-sonnet-4.6`, `deepseek/deepseek-v4-pro`; the full list is at `https://api.uberllm.dev/v1/models`); the default model is `anthropic/claude-sonnet-4.6`, and you can pick another one with the `UBERLLM_MODEL` environment variable. Per-model prices are at https://uberllm.dev/models.
 
+The model only sees the crawled page, so its search engine visibility scores are a guess. To ground them, install the `webrouter` extra (`pip install 'pyseoanalyzer[webrouter]'`) and set the environment variable `WEBROUTER_SEARCH=1`. [WebRouter](https://github.com/Nimbleway/webrouter) then searches each page's title before the AI pass and adds the results, including the first position held by the page's own site, as `search_presence` in the analyzed data. The search needs no API key: WebRouter is started with `use_environment=False`, so it ignores provider keys set in the environment and stays on its keyless backend. If the search fails, the pass runs on the crawled data alone. See the [WebRouter documentation](https://docs.webrouter.net/) for more.
+
 Notes
 -----
 
