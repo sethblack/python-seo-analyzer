@@ -52,6 +52,9 @@ classifiers = [
 litellm = [
     "litellm>=1.97.0,<1.106.0",
 ]
+webrouter = [
+    "webrouter>=0.17",
+]
 
 [project.scripts]
 python-seo-analyzer = "pyseoanalyzer.__main__:main"

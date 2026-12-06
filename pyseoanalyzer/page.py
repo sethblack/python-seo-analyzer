@@ -15,6 +15,7 @@ from urllib3.exceptions import HTTPError
 from .http import http
 from .llm_analyst import LLMSEOEnhancer
 from .stopwords import ENGLISH_STOP_WORDS
+from .webrouter_search import search_presence, webrouter_search_enabled
 
 TOKEN_REGEX = re.compile(r"(?u)\b\w\w+\b")
 
@@ -300,8 +301,15 @@ class Page:
         Use the LLM analyzer to enhance the SEO analysis
         """
 
+        seo_data = self.content
+        if webrouter_search_enabled():
+            seo_data = {
+                **(self.content or {}),
+                "search_presence": search_presence(self.url, self.title),
+            }
+
         llm_enhancer = LLMSEOEnhancer()
-        return asyncio.run(llm_enhancer.enhance_seo_analysis(self.content))
+        return asyncio.run(llm_enhancer.enhance_seo_analysis(seo_data))
 
     def word_list_freq_dist(self, wordlist):
         freq = [wordlist.count(w) for w in wordlist]
