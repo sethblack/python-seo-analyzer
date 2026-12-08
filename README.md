@@ -89,9 +89,9 @@ docker run --rm -e ANTHROPIC_API_KEY="your_api_key_here" sethblack/python-seo-an
 # Replace "your_api_key_here" with your actual OrcaRouter API key
 docker run --rm -e ORCAROUTER_API_KEY="your_api_key_here" sethblack/python-seo-analyzer http://example.com/ --run-llm-analysis
 
-# Run with AI analysis through UberLLM (requires UBERLLM_API_KEY)
-# Replace "your_api_key_here" with your actual UberLLM API key
-docker run --rm -e UBERLLM_API_KEY="your_api_key_here" sethblack/python-seo-analyzer http://example.com/ --run-llm-analysis
+# Run with AI analysis through MartLLM (requires MARTLLM_API_KEY)
+# Replace "your_api_key_here" with your actual MartLLM API key
+docker run --rm -e MARTLLM_API_KEY="your_api_key_here" sethblack/python-seo-analyzer http://example.com/ --run-llm-analysis
 
 # Save HTML output to your local machine
 # This mounts the current directory (.) into /app/output inside the container.
@@ -134,8 +134,8 @@ docker run --rm -e ANTHROPIC_API_KEY="your_api_key_here" my-seo-analyzer http://
 # Run with AI analysis through OrcaRouter using the locally built image
 docker run --rm -e ORCAROUTER_API_KEY="your_api_key_here" my-seo-analyzer http://example.com/ --run-llm-analysis
 
-# Run with AI analysis through UberLLM using the locally built image
-docker run --rm -e UBERLLM_API_KEY="your_api_key_here" my-seo-analyzer http://example.com/ --run-llm-analysis
+# Run with AI analysis through MartLLM using the locally built image
+docker run --rm -e MARTLLM_API_KEY="your_api_key_here" my-seo-analyzer http://example.com/ --run-llm-analysis
 
 # Run with HTML output saved locally using the built image
 docker run --rm -v "$(pwd):/app/output" my-seo-analyzer /bin/sh -c "python-seo-analyzer http://example.com/ --output-format html > /app/output/results.html"
@@ -208,7 +208,7 @@ The first pass of AI optimization features use Anthropic's `claude-sonnet-4-6` m
 
 You can also run the AI optimization pass through [OrcaRouter](https://www.orcarouter.ai), an OpenAI- and Anthropic-compatible AI gateway. Set the environment variable `ORCAROUTER_API_KEY` and OrcaRouter is used instead of Anthropic, routing the same analysis through its Anthropic-compatible endpoint. OrcaRouter exposes many models under a `vendor/model` namespace (e.g. `anthropic/claude-sonnet-4.6`, `openai/gpt-4o`); the default model is `anthropic/claude-sonnet-4.6`, and you can pick another one with the `ORCAROUTER_MODEL` environment variable.
 
-The pass can also run through [UberLLM](https://uberllm.dev), a gateway with one prepaid key for many models and an Anthropic-compatible endpoint. Set the environment variable `UBERLLM_API_KEY` (and leave `ORCAROUTER_API_KEY` unset) and the same analysis goes to `https://api.uberllm.dev`. Model ids use a `vendor/model` namespace (e.g. `anthropic/claude-sonnet-4.6`, `deepseek/deepseek-v4-pro`; the full list is at `https://api.uberllm.dev/v1/models`); the default model is `anthropic/claude-sonnet-4.6`, and you can pick another one with the `UBERLLM_MODEL` environment variable. Per-model prices are at https://uberllm.dev/models.
+The pass can also run through [MartLLM](https://martllm.com) (formerly UberLLM), a gateway with one prepaid key for many models and an Anthropic-compatible endpoint. Set the environment variable `MARTLLM_API_KEY` (and leave `ORCAROUTER_API_KEY` unset) and the same analysis goes to `https://api.martllm.com`. Model ids use a `vendor/model` namespace (e.g. `anthropic/claude-sonnet-4.6`, `deepseek/deepseek-v4-pro`; the full list is at `https://api.martllm.com/v1/models`); the default model is `anthropic/claude-sonnet-4.6`, and you can pick another one with the `MARTLLM_MODEL` environment variable. The old `UBERLLM_API_KEY` and `UBERLLM_MODEL` names still work. Per-model prices are at https://martllm.com/models.
 
 Notes
 -----

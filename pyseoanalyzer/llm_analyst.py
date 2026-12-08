@@ -65,11 +65,15 @@ class SEORecommendations(BaseModel):
 ORCAROUTER_API_URL = "https://api.orcarouter.ai"
 ORCAROUTER_DEFAULT_MODEL = "anthropic/claude-sonnet-4.6"
 
-# UberLLM also exposes an Anthropic-compatible endpoint (https://api.uberllm.dev)
-# with "vendor/model" ids. Setting UBERLLM_API_KEY routes the AI optimization
-# pass through it when ORCAROUTER_API_KEY is not set.
-UBERLLM_API_URL = "https://api.uberllm.dev"
-UBERLLM_DEFAULT_MODEL = "anthropic/claude-sonnet-4.6"
+# MartLLM (formerly UberLLM) also exposes an Anthropic-compatible endpoint
+# (https://api.martllm.com) with "vendor/model" ids. Setting MARTLLM_API_KEY
+# routes the AI optimization pass through it when ORCAROUTER_API_KEY is not
+# set. The old UBERLLM_API_KEY / UBERLLM_MODEL names keep working.
+MARTLLM_API_URL = "https://api.martllm.com"
+MARTLLM_DEFAULT_MODEL = "anthropic/claude-sonnet-4.6"
+# Old names, kept so existing imports don't break.
+UBERLLM_API_URL = MARTLLM_API_URL
+UBERLLM_DEFAULT_MODEL = MARTLLM_DEFAULT_MODEL
 
 # LiteLLM (https://docs.litellm.ai) reaches 100+ providers through their own
 # APIs (OpenAI, Gemini, Vertex AI, Bedrock, Azure, Mistral, Ollama, ...), not
@@ -89,7 +93,9 @@ class LLMSEOEnhancer:
     def __init__(self):
         litellm_model = os.environ.get("LITELLM_MODEL")
         orca_router_api_key = os.environ.get("ORCAROUTER_API_KEY")
-        uberllm_api_key = os.environ.get("UBERLLM_API_KEY")
+        martllm_api_key = os.environ.get("MARTLLM_API_KEY") or os.environ.get(
+            "UBERLLM_API_KEY"
+        )
 
         if litellm_model:
             self.llm = LiteLLMChat(
@@ -111,11 +117,13 @@ class LLMSEOEnhancer:
                 timeout=30,
                 max_retries=3,
             )
-        elif uberllm_api_key:
+        elif martllm_api_key:
             self.llm = ChatAnthropic(
-                model=os.environ.get("UBERLLM_MODEL", UBERLLM_DEFAULT_MODEL),
-                anthropic_api_key=uberllm_api_key,
-                anthropic_api_url=UBERLLM_API_URL,
+                model=os.environ.get("MARTLLM_MODEL")
+                or os.environ.get("UBERLLM_MODEL")
+                or MARTLLM_DEFAULT_MODEL,
+                anthropic_api_key=martllm_api_key,
+                anthropic_api_url=MARTLLM_API_URL,
                 temperature=0,
                 timeout=30,
                 max_retries=3,

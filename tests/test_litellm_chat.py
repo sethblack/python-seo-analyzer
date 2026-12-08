@@ -38,6 +38,7 @@ def litellm_env(monkeypatch):
     for name in (
         "ORCAROUTER_API_KEY",
         "UBERLLM_API_KEY",
+        "MARTLLM_API_KEY",
         "ANTHROPIC_API_KEY",
         "LITELLM_API_BASE",
         "LITELLM_API_KEY",
