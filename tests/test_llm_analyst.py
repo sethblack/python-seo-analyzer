@@ -5,8 +5,9 @@ from pyseoanalyzer.llm_analyst import (
     LLMSEOEnhancer,
     ORCAROUTER_API_URL,
     ORCAROUTER_DEFAULT_MODEL,
+    MARTLLM_API_URL,
+    MARTLLM_DEFAULT_MODEL,
     UBERLLM_API_URL,
-    UBERLLM_DEFAULT_MODEL,
 )
 
 
@@ -24,6 +25,7 @@ def seo_data():
 def anthropic_key(monkeypatch):
     monkeypatch.delenv("ORCAROUTER_API_KEY", raising=False)
     monkeypatch.delenv("UBERLLM_API_KEY", raising=False)
+    monkeypatch.delenv("MARTLLM_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
 
@@ -64,29 +66,40 @@ def test_init_orcarouter_honors_model_override(orcarouter_key, monkeypatch):
 
 
 @pytest.fixture
-def uberllm_key(monkeypatch):
+def martllm_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("ORCAROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("UBERLLM_API_KEY", raising=False)
     monkeypatch.delenv("UBERLLM_MODEL", raising=False)
-    monkeypatch.setenv("UBERLLM_API_KEY", "ull_test")
+    monkeypatch.delenv("MARTLLM_MODEL", raising=False)
+    monkeypatch.setenv("MARTLLM_API_KEY", "ull_test")
 
 
-def test_init_uses_uberllm_when_configured(uberllm_key):
+def test_init_uses_martllm_when_configured(martllm_key):
     enhancer = LLMSEOEnhancer()
     assert isinstance(enhancer.llm, ChatAnthropic)
-    assert enhancer.llm.model == UBERLLM_DEFAULT_MODEL
-    assert enhancer.llm.anthropic_api_url == UBERLLM_API_URL
+    assert enhancer.llm.model == MARTLLM_DEFAULT_MODEL
+    assert enhancer.llm.anthropic_api_url == MARTLLM_API_URL
     assert enhancer.llm.temperature == 0
 
 
-def test_init_uberllm_honors_model_override(uberllm_key, monkeypatch):
+def test_init_martllm_honors_model_override(martllm_key, monkeypatch):
+    monkeypatch.setenv("MARTLLM_MODEL", "deepseek/deepseek-v4-pro")
+    enhancer = LLMSEOEnhancer()
+    assert enhancer.llm.model == "deepseek/deepseek-v4-pro"
+    assert enhancer.llm.anthropic_api_url == MARTLLM_API_URL
+
+
+def test_init_old_uberllm_variables_still_work(martllm_key, monkeypatch):
+    monkeypatch.delenv("MARTLLM_API_KEY", raising=False)
+    monkeypatch.setenv("UBERLLM_API_KEY", "ull_test")
     monkeypatch.setenv("UBERLLM_MODEL", "deepseek/deepseek-v4-pro")
     enhancer = LLMSEOEnhancer()
     assert enhancer.llm.model == "deepseek/deepseek-v4-pro"
-    assert enhancer.llm.anthropic_api_url == UBERLLM_API_URL
+    assert enhancer.llm.anthropic_api_url == UBERLLM_API_URL == MARTLLM_API_URL
 
 
-def test_init_orcarouter_wins_when_both_keys_set(uberllm_key, monkeypatch):
+def test_init_orcarouter_wins_when_both_keys_set(martllm_key, monkeypatch):
     monkeypatch.setenv("ORCAROUTER_API_KEY", "sk-orca-test")
     enhancer = LLMSEOEnhancer()
     assert enhancer.llm.anthropic_api_url == ORCAROUTER_API_URL
