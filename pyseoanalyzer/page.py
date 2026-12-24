@@ -9,7 +9,7 @@ import trafilatura
 from bs4 import BeautifulSoup
 from collections import Counter
 from string import punctuation
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib3.exceptions import HTTPError
 
 from .http import http
@@ -556,7 +556,7 @@ class Page:
             return f"{self.url}{relative_path}"
 
         if len(relative_path) > 0 and relative_path[0] != "/":
-            relative_path = f"/{relative_path}"
+            return urljoin(self.url, relative_path)
 
         return f"{self.base_domain.scheme}://{domain}{relative_path}"
 
