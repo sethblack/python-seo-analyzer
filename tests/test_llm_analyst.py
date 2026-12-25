@@ -84,18 +84,18 @@ def test_init_uses_martllm_when_configured(martllm_key):
 
 
 def test_init_martllm_honors_model_override(martllm_key, monkeypatch):
-    monkeypatch.setenv("MARTLLM_MODEL", "deepseek/deepseek-v4-pro")
+    monkeypatch.setenv("MARTLLM_MODEL", "google/gemini-3.7-flash")
     enhancer = LLMSEOEnhancer()
-    assert enhancer.llm.model == "deepseek/deepseek-v4-pro"
+    assert enhancer.llm.model == "google/gemini-3.7-flash"
     assert enhancer.llm.anthropic_api_url == MARTLLM_API_URL
 
 
 def test_init_old_uberllm_variables_still_work(martllm_key, monkeypatch):
     monkeypatch.delenv("MARTLLM_API_KEY", raising=False)
     monkeypatch.setenv("UBERLLM_API_KEY", "ull_test")
-    monkeypatch.setenv("UBERLLM_MODEL", "deepseek/deepseek-v4-pro")
+    monkeypatch.setenv("UBERLLM_MODEL", "google/gemini-3.7-flash")
     enhancer = LLMSEOEnhancer()
-    assert enhancer.llm.model == "deepseek/deepseek-v4-pro"
+    assert enhancer.llm.model == "google/gemini-3.7-flash"
     assert enhancer.llm.anthropic_api_url == UBERLLM_API_URL == MARTLLM_API_URL
 
 

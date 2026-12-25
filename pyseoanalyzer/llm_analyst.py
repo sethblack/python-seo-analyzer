@@ -70,7 +70,7 @@ ORCAROUTER_DEFAULT_MODEL = "anthropic/claude-sonnet-4.6"
 # routes the AI optimization pass through it when ORCAROUTER_API_KEY is not
 # set. The old UBERLLM_API_KEY / UBERLLM_MODEL names keep working.
 MARTLLM_API_URL = "https://api.martllm.com"
-MARTLLM_DEFAULT_MODEL = "anthropic/claude-sonnet-4.6"
+MARTLLM_DEFAULT_MODEL = "deepseek/deepseek-v4-pro"
 # Old names, kept so existing imports don't break.
 UBERLLM_API_URL = MARTLLM_API_URL
 UBERLLM_DEFAULT_MODEL = MARTLLM_DEFAULT_MODEL
