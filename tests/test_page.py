@@ -1,6 +1,18 @@
 from pyseoanalyzer import page
 
 
+def test_relative_links_resolve_against_page_directory():
+    p = page.Page(
+        url="https://example.org/docs/guide/intro.html?lang=en",
+        base_domain="https://example.org/",
+    )
+
+    assert p.rel_to_abs_url("next.html") == "https://example.org/docs/guide/next.html"
+    assert p.rel_to_abs_url("../index.html") == "https://example.org/docs/index.html"
+    assert p.rel_to_abs_url("/about") == "https://example.org/about"
+    assert p.rel_to_abs_url("?lang=fr") == "https://example.org/docs/guide/intro.html?lang=fr"
+
+
 def test_page_init():
     p = page.Page(
         url="https://www.sethserver.com/sitemap.xml",
