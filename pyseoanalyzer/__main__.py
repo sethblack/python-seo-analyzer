@@ -10,6 +10,17 @@ from .analyzer import analyze
 from . import __version__
 
 
+def _safe_print(text, stream=None):
+    """Write text to stdout/stream without crashing on ASCII or legacy terminals."""
+    target = sys.stdout if stream is None else stream
+    try:
+        print(text, file=target)
+    except UnicodeEncodeError:
+        encoding = getattr(target, "encoding", None) or "utf-8"
+        safe_text = text.encode(encoding, errors="replace").decode(encoding, errors="replace")
+        print(safe_text, file=target)
+
+
 def main():
     module_path = os.path.dirname(inspect.getfile(analyze))
     arg_parser = argparse.ArgumentParser(
@@ -85,7 +96,7 @@ def main():
         )
         template = env.get_template("index.html")
         output_from_parsed_template = template.render(result=output)
-        print(output_from_parsed_template)
+        _safe_print(output_from_parsed_template)
     elif args.output_format == "json":
         print(json.dumps(output, indent=4, separators=(",", ": ")))
 
