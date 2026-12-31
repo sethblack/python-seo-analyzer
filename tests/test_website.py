@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 from pyseoanalyzer.website import Website
 
 
@@ -71,3 +73,54 @@ def test_website_init_sets_default_ai_crawler_access():
         "blocked_training_bots": [],
         "blocked_retrieval_bots": [],
     }
+
+
+def blocked_ai_bots(monkeypatch, robots_txt):
+    def get(url):
+        if url.endswith("/robots.txt"):
+            return SimpleNamespace(status=200, data=robots_txt.encode("utf-8"))
+        return SimpleNamespace(status=404, data=b"")
+
+    monkeypatch.setattr("pyseoanalyzer.website.http.get", get)
+    site = Website(base_url="https://example.com/", sitemap=None)
+    return site.check_ai_crawler_access()["blocked_ai_bots"]
+
+
+def test_check_ai_crawler_access_reads_every_user_agent_of_a_group(monkeypatch):
+    robots_txt = """
+User-agent: GPTBot
+User-agent: ClaudeBot
+
+# retrieval
+User-Agent: PerplexityBot
+User-agent: CCBot
+Disallow: /
+
+User-agent: *
+Disallow: /private/
+"""
+
+    assert blocked_ai_bots(monkeypatch, robots_txt) == [
+        "GPTBot",
+        "ClaudeBot",
+        "PerplexityBot",
+    ]
+
+
+def test_check_ai_crawler_access_starts_a_new_group_after_a_rule(monkeypatch):
+    robots_txt = """
+User-agent: GPTBot
+Allow: /
+User-agent: Claude-User
+Disallow: /private/
+User-agent: OAI-SearchBot
+Disallow:
+User-agent: ChatGPT-User
+Crawl-delay: 5
+User-agent: ClaudeBot
+Disallow: /
+User-agent: PerplexityBot
+Disallow: /private/
+"""
+
+    assert blocked_ai_bots(monkeypatch, robots_txt) == ["ClaudeBot"]
