@@ -1,4 +1,5 @@
 import pytest
+from anthropic._models import FinalRequestOptions
 from langchain_anthropic import ChatAnthropic
 from pyseoanalyzer.llm_analyst import (
     AIAPI_NETWORK_API_URL,
@@ -134,6 +135,24 @@ def test_init_aiapi_network_honors_model_override(aiapi_network_key, monkeypatch
     enhancer = LLMSEOEnhancer()
     assert enhancer.llm.model == "glm-5.3-flash"
     assert enhancer.llm.anthropic_api_url == AIAPI_NETWORK_API_URL
+
+
+def test_init_aiapi_network_ignores_anthropic_custom_headers(
+    aiapi_network_key, monkeypatch
+):
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "other-token")
+    monkeypatch.setenv(
+        "ANTHROPIC_CUSTOM_HEADERS",
+        "x-api-key: other-key\nAuthorization: Bearer other-key\nX-Tenant: other",
+    )
+    enhancer = LLMSEOEnhancer()
+    for client in (enhancer.llm._client, enhancer.llm._async_client):
+        headers = client._build_request(
+            FinalRequestOptions(method="post", url="/v1/messages", json_data={})
+        ).headers
+        assert headers.get_list("x-api-key") == ["aiapi_test"]
+        assert "authorization" not in headers
+        assert "x-tenant" not in headers
 
 
 @pytest.mark.parametrize(

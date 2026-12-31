@@ -146,6 +146,11 @@ class LLMSEOEnhancer:
                 timeout=30,
                 max_retries=3,
             )
+            # The Anthropic SDK adds ANTHROPIC_CUSTOM_HEADERS to every client. They
+            # can hold another service's credentials, which must not reach AI API
+            # or replace its key.
+            for client in (self.llm._client, self.llm._async_client):
+                client._custom_headers = {}
         else:
             self.llm = ChatAnthropic(
                 model=os.environ.get("ANTHROPIC_MODEL", ANTHROPIC_DEFAULT_MODEL),
