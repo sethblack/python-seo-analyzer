@@ -1,6 +1,9 @@
 import pytest
+from anthropic._models import FinalRequestOptions
 from langchain_anthropic import ChatAnthropic
 from pyseoanalyzer.llm_analyst import (
+    AIAPI_NETWORK_API_URL,
+    AIAPI_NETWORK_DEFAULT_MODEL,
     ANTHROPIC_DEFAULT_MODEL,
     LLMSEOEnhancer,
     ORCAROUTER_API_URL,
@@ -103,6 +106,63 @@ def test_init_orcarouter_wins_when_both_keys_set(martllm_key, monkeypatch):
     monkeypatch.setenv("ORCAROUTER_API_KEY", "sk-orca-test")
     enhancer = LLMSEOEnhancer()
     assert enhancer.llm.anthropic_api_url == ORCAROUTER_API_URL
+
+
+@pytest.fixture
+def aiapi_network_key(monkeypatch):
+    for name in (
+        "ANTHROPIC_API_KEY",
+        "ORCAROUTER_API_KEY",
+        "MARTLLM_API_KEY",
+        "UBERLLM_API_KEY",
+        "AIAPI_NETWORK_MODEL",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("AIAPI_NETWORK_API_KEY", "aiapi_test")
+
+
+def test_init_uses_aiapi_network_when_configured(aiapi_network_key):
+    enhancer = LLMSEOEnhancer()
+    assert isinstance(enhancer.llm, ChatAnthropic)
+    assert enhancer.llm.model == AIAPI_NETWORK_DEFAULT_MODEL
+    assert enhancer.llm.anthropic_api_url == AIAPI_NETWORK_API_URL
+    assert enhancer.llm.anthropic_api_key.get_secret_value() == "aiapi_test"
+    assert enhancer.llm.temperature == 0
+
+
+def test_init_aiapi_network_honors_model_override(aiapi_network_key, monkeypatch):
+    monkeypatch.setenv("AIAPI_NETWORK_MODEL", "glm-5.3-flash")
+    enhancer = LLMSEOEnhancer()
+    assert enhancer.llm.model == "glm-5.3-flash"
+    assert enhancer.llm.anthropic_api_url == AIAPI_NETWORK_API_URL
+
+
+def test_init_aiapi_network_ignores_anthropic_custom_headers(
+    aiapi_network_key, monkeypatch
+):
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "other-token")
+    monkeypatch.setenv(
+        "ANTHROPIC_CUSTOM_HEADERS",
+        "x-api-key: other-key\nAuthorization: Bearer other-key\nX-Tenant: other",
+    )
+    enhancer = LLMSEOEnhancer()
+    for client in (enhancer.llm._client, enhancer.llm._async_client):
+        headers = client._build_request(
+            FinalRequestOptions(method="post", url="/v1/messages", json_data={})
+        ).headers
+        assert headers.get_list("x-api-key") == ["aiapi_test"]
+        assert "authorization" not in headers
+        assert "x-tenant" not in headers
+
+
+@pytest.mark.parametrize(
+    "name", ["ANTHROPIC_API_KEY", "ORCAROUTER_API_KEY", "MARTLLM_API_KEY"]
+)
+def test_init_other_keys_win_over_aiapi_network(aiapi_network_key, monkeypatch, name):
+    monkeypatch.setenv(name, "sk-other-test")
+    enhancer = LLMSEOEnhancer()
+    assert enhancer.llm.anthropic_api_url != AIAPI_NETWORK_API_URL
+    assert enhancer.llm.anthropic_api_key.get_secret_value() == "sk-other-test"
 
 
 @pytest.mark.asyncio
