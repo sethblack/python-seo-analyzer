@@ -75,6 +75,13 @@ MARTLLM_DEFAULT_MODEL = "deepseek/deepseek-v4-pro"
 UBERLLM_API_URL = MARTLLM_API_URL
 UBERLLM_DEFAULT_MODEL = MARTLLM_DEFAULT_MODEL
 
+# AI API (https://aiapi.network) also exposes an Anthropic-compatible endpoint
+# (https://api.aiapi.network). Model ids have no vendor prefix. Setting
+# AIAPI_NETWORK_API_KEY routes the AI optimization pass through it when no
+# other provider's key is set, ANTHROPIC_API_KEY included.
+AIAPI_NETWORK_API_URL = "https://api.aiapi.network"
+AIAPI_NETWORK_DEFAULT_MODEL = "deepseek-v4.1-flash"
+
 # LiteLLM (https://docs.litellm.ai) reaches 100+ providers through their own
 # APIs (OpenAI, Gemini, Vertex AI, Bedrock, Azure, Mistral, Ollama, ...), not
 # only Anthropic-compatible ones. Setting LITELLM_MODEL to a LiteLLM model id
@@ -96,6 +103,7 @@ class LLMSEOEnhancer:
         martllm_api_key = os.environ.get("MARTLLM_API_KEY") or os.environ.get(
             "UBERLLM_API_KEY"
         )
+        aiapi_network_api_key = os.environ.get("AIAPI_NETWORK_API_KEY")
 
         if litellm_model:
             self.llm = LiteLLMChat(
@@ -124,6 +132,16 @@ class LLMSEOEnhancer:
                 or MARTLLM_DEFAULT_MODEL,
                 anthropic_api_key=martllm_api_key,
                 anthropic_api_url=MARTLLM_API_URL,
+                temperature=0,
+                timeout=30,
+                max_retries=3,
+            )
+        elif aiapi_network_api_key and not os.environ.get("ANTHROPIC_API_KEY"):
+            self.llm = ChatAnthropic(
+                model=os.environ.get("AIAPI_NETWORK_MODEL")
+                or AIAPI_NETWORK_DEFAULT_MODEL,
+                anthropic_api_key=aiapi_network_api_key,
+                anthropic_api_url=AIAPI_NETWORK_API_URL,
                 temperature=0,
                 timeout=30,
                 max_retries=3,

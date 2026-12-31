@@ -93,6 +93,10 @@ docker run --rm -e ORCAROUTER_API_KEY="your_api_key_here" sethblack/python-seo-a
 # Replace "your_api_key_here" with your actual MartLLM API key
 docker run --rm -e MARTLLM_API_KEY="your_api_key_here" sethblack/python-seo-analyzer http://example.com/ --run-llm-analysis
 
+# Run with AI analysis through AI API (aiapi.network) (requires AIAPI_NETWORK_API_KEY)
+# Replace "your_api_key_here" with your actual AI API key
+docker run --rm -e AIAPI_NETWORK_API_KEY="your_api_key_here" sethblack/python-seo-analyzer http://example.com/ --run-llm-analysis
+
 # Save HTML output to your local machine
 # This mounts the current directory (.) into /app/output inside the container.
 # The output file 'results.html' will be saved in your current directory.
@@ -136,6 +140,9 @@ docker run --rm -e ORCAROUTER_API_KEY="your_api_key_here" my-seo-analyzer http:/
 
 # Run with AI analysis through MartLLM using the locally built image
 docker run --rm -e MARTLLM_API_KEY="your_api_key_here" my-seo-analyzer http://example.com/ --run-llm-analysis
+
+# Run with AI analysis through AI API (aiapi.network) using the locally built image
+docker run --rm -e AIAPI_NETWORK_API_KEY="your_api_key_here" my-seo-analyzer http://example.com/ --run-llm-analysis
 
 # Run with HTML output saved locally using the built image
 docker run --rm -v "$(pwd):/app/output" my-seo-analyzer /bin/sh -c "python-seo-analyzer http://example.com/ --output-format html > /app/output/results.html"
@@ -209,6 +216,8 @@ The first pass of AI optimization features use Anthropic's `claude-sonnet-4-6` m
 You can also run the AI optimization pass through [OrcaRouter](https://www.orcarouter.ai), an OpenAI- and Anthropic-compatible AI gateway. Set the environment variable `ORCAROUTER_API_KEY` and OrcaRouter is used instead of Anthropic, routing the same analysis through its Anthropic-compatible endpoint. OrcaRouter exposes many models under a `vendor/model` namespace (e.g. `anthropic/claude-sonnet-4.6`, `openai/gpt-4o`); the default model is `anthropic/claude-sonnet-4.6`, and you can pick another one with the `ORCAROUTER_MODEL` environment variable.
 
 The pass can also run through [MartLLM](https://martllm.com) (formerly UberLLM), a gateway with one prepaid key for many models and an Anthropic-compatible endpoint. Set the environment variable `MARTLLM_API_KEY` (and leave `ORCAROUTER_API_KEY` unset) and the same analysis goes to `https://api.martllm.com`. Model ids use a `vendor/model` namespace (e.g. `deepseek/deepseek-v4-pro`, `google/gemini-3.7-flash`; the full list is at `https://api.martllm.com/v1/models`); the default model is `deepseek/deepseek-v4-pro`, and you can pick another one with the `MARTLLM_MODEL` environment variable. The old `UBERLLM_API_KEY` and `UBERLLM_MODEL` names still work. Per-model prices are at https://martllm.com/models.
+
+The pass can also run through [AI API (aiapi.network)](https://aiapi.network), a hosted API with one prepaid key for models from several labs and an Anthropic-compatible endpoint. Create a key at https://aiapi.network/keys and set it as the environment variable `AIAPI_NETWORK_API_KEY`. The same analysis then goes to `https://api.aiapi.network` when none of the other keys above, `ANTHROPIC_API_KEY` included, is set. Model ids have no vendor prefix (e.g. `deepseek-v4.1-flash`, `glm-5.3-flash`, `gpt-6.1-terra`); the default model is `deepseek-v4.1-flash`, and you can pick another one with the `AIAPI_NETWORK_MODEL` environment variable.
 
 The model only sees the crawled page, so its search engine visibility scores are a guess. To ground them, install the `webrouter` extra (`pip install 'pyseoanalyzer[webrouter]'`) and set the environment variable `WEBROUTER_SEARCH=1`. [WebRouter](https://github.com/Nimbleway/webrouter) then searches each page's title before the AI pass and adds the results, including the first position held by the page's own site, as `search_presence` in the analyzed data. The search needs no API key: WebRouter is started with `use_environment=False`, so it ignores provider keys set in the environment and stays on its keyless backend. If the search fails, the pass runs on the crawled data alone. See the [WebRouter documentation](https://docs.webrouter.net/) for more.
 
