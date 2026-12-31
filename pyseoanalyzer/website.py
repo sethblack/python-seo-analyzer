@@ -126,6 +126,7 @@ class Website:
                 robots_txt = robots_response.data.decode("utf-8", errors="ignore")
 
                 current_agents = []
+                group_has_rules = False
                 for line in robots_txt.splitlines():
                     line = line.split("#", 1)[0].strip()
                     if not line or ":" not in line:
@@ -135,9 +136,17 @@ class Website:
                     field = field.strip().lower()
                     value = value.strip()
 
+                    if field in ("allow", "disallow", "crawl-delay"):
+                        group_has_rules = True
+
                     if field == "user-agent":
-                        current_agents = [value]
-                    elif field == "disallow" and value == "/" and current_agents:
+                        # Consecutive user-agent lines form one group and share
+                        # the rules that follow them (RFC 9309)
+                        if group_has_rules:
+                            current_agents = []
+                            group_has_rules = False
+                        current_agents.append(value)
+                    elif field == "disallow" and value == "/":
                         for agent in current_agents:
                             for bot in AI_CRAWLER_USER_AGENTS:
                                 if (
