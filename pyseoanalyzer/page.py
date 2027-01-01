@@ -14,6 +14,7 @@ from urllib3.exceptions import HTTPError
 
 from .http import http
 from .llm_analyst import LLMSEOEnhancer
+from .searchapi_search import searchapi_presence, searchapi_search_enabled
 from .stopwords import ENGLISH_STOP_WORDS
 from .webrouter_search import search_presence, webrouter_search_enabled
 
@@ -302,11 +303,13 @@ class Page:
         """
 
         seo_data = self.content
-        if webrouter_search_enabled():
-            seo_data = {
-                **(self.content or {}),
-                "search_presence": search_presence(self.url, self.title),
-            }
+        presence = None
+        if searchapi_search_enabled():
+            presence = searchapi_presence(self.url, self.title)
+        elif webrouter_search_enabled():
+            presence = search_presence(self.url, self.title)
+        if presence is not None:
+            seo_data = {**(self.content or {}), "search_presence": presence}
 
         llm_enhancer = LLMSEOEnhancer()
         return asyncio.run(llm_enhancer.enhance_seo_analysis(seo_data))

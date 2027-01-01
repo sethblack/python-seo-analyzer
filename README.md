@@ -212,6 +212,8 @@ The pass can also run through [MartLLM](https://martllm.com) (formerly UberLLM),
 
 The model only sees the crawled page, so its search engine visibility scores are a guess. To ground them, install the `webrouter` extra (`pip install 'pyseoanalyzer[webrouter]'`) and set the environment variable `WEBROUTER_SEARCH=1`. [WebRouter](https://github.com/Nimbleway/webrouter) then searches each page's title before the AI pass and adds the results, including the first position held by the page's own site, as `search_presence` in the analyzed data. The search needs no API key: WebRouter is started with `use_environment=False`, so it ignores provider keys set in the environment and stays on its keyless backend. If the search fails, the pass runs on the crawled data alone. See the [WebRouter documentation](https://docs.webrouter.net/) for more.
 
+To ground the scores on Google results instead, use [SearchApi](https://www.searchapi.io/docs/google). Set the environment variables `SEARCHAPI_SEARCH=1` and `SEARCHAPI_API_KEY`. Each page's title is then searched on Google and added as the same `search_presence` entry, with Google's own positions, and no extra package is needed. This makes one SearchApi request per analyzed page. If both `SEARCHAPI_SEARCH` and `WEBROUTER_SEARCH` are set, SearchApi is used. Some Google results only carry a `google.com/goto` link; the `site` field then names the site behind it, and when Google does not say, `same_site` is `null`.
+
 Notes
 -----
 
